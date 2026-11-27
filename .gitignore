@@ -1,0 +1,6 @@
+*.json
+!bicepconfig.json
+.vscode/
+.env
+*.log
+!*.snapshot.json
