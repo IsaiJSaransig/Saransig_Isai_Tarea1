@@ -1,0 +1,52 @@
+{
+  "predictedResources": [
+    {
+      "id": "[resourceId('--resource-group', resourceGroup().name, 'Microsoft.Storage/storageAccounts', format('{0}{1}', 'stdevops', uniqueString(subscriptionResourceId('--resource-group', 'Microsoft.Resources/resourceGroups', resourceGroup().name), 'dev')))]",
+      "type": "Microsoft.Storage/storageAccounts",
+      "name": "[format('{0}{1}', 'stdevops', uniqueString(subscriptionResourceId('--resource-group', 'Microsoft.Resources/resourceGroups', resourceGroup().name), 'dev'))]",
+      "apiVersion": "2023-05-01",
+      "location": "[resourceGroup().location]",
+      "sku": {
+        "name": "Standard_LRS"
+      },
+      "kind": "StorageV2",
+      "tags": {
+        "proyecto": "diplomado-devops",
+        "entorno": "dev",
+        "responsable": "equipo-estudiante"
+      },
+      "properties": {
+        "supportsHttpsTrafficOnly": true,
+        "minimumTlsVersion": "TLS1_2",
+        "allowBlobPublicAccess": false,
+        "accessTier": "Hot"
+      }
+    },
+    {
+      "id": "[resourceId('--resource-group', resourceGroup().name, 'Microsoft.Storage/storageAccounts/blobServices', filter(split(format('{0}/{1}', format('{0}{1}', 'stdevops', uniqueString(subscriptionResourceId('--resource-group', 'Microsoft.Resources/resourceGroups', resourceGroup().name), 'dev')), 'default'), '/'), lambda('x', not(empty(lambdaVariables('x')))))[0], filter(split(format('{0}/{1}', format('{0}{1}', 'stdevops', uniqueString(subscriptionResourceId('--resource-group', 'Microsoft.Resources/resourceGroups', resourceGroup().name), 'dev')), 'default'), '/'), lambda('x', not(empty(lambdaVariables('x')))))[1])]",
+      "type": "Microsoft.Storage/storageAccounts/blobServices",
+      "name": "[format('{0}/{1}', format('{0}{1}', 'stdevops', uniqueString(subscriptionResourceId('--resource-group', 'Microsoft.Resources/resourceGroups', resourceGroup().name), 'dev')), 'default')]",
+      "apiVersion": "2023-05-01",
+      "properties": {
+        "deleteRetentionPolicy": {
+          "enabled": true,
+          "days": 7
+        }
+      }
+    },
+    {
+      "id": "[resourceId('--resource-group', resourceGroup().name, 'Microsoft.Storage/storageAccounts/blobServices/containers', filter(split(format('{0}/{1}/{2}', format('{0}{1}', 'stdevops', uniqueString(subscriptionResourceId('--resource-group', 'Microsoft.Resources/resourceGroups', resourceGroup().name), 'dev')), 'default', 'private-dev'), '/'), lambda('x', not(empty(lambdaVariables('x')))))[0], filter(split(format('{0}/{1}/{2}', format('{0}{1}', 'stdevops', uniqueString(subscriptionResourceId('--resource-group', 'Microsoft.Resources/resourceGroups', resourceGroup().name), 'dev')), 'default', 'private-dev'), '/'), lambda('x', not(empty(lambdaVariables('x')))))[1], filter(split(format('{0}/{1}/{2}', format('{0}{1}', 'stdevops', uniqueString(subscriptionResourceId('--resource-group', 'Microsoft.Resources/resourceGroups', resourceGroup().name), 'dev')), 'default', 'private-dev'), '/'), lambda('x', not(empty(lambdaVariables('x')))))[2])]",
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "name": "[format('{0}/{1}/{2}', format('{0}{1}', 'stdevops', uniqueString(subscriptionResourceId('--resource-group', 'Microsoft.Resources/resourceGroups', resourceGroup().name), 'dev')), 'default', 'private-dev')]",
+      "apiVersion": "2023-05-01",
+      "properties": {
+        "publicAccess": "None"
+      }
+    }
+  ],
+  "diagnostics": [],
+  "outputs": {
+    "storageAccountName": "[reference(resourceId('--resource-group', resourceGroup().name, 'Microsoft.Resources/deployments', 'storage-dev'), '2025-04-01').outputs.storageAccountName.value]",
+    "storageAccountId": "[reference(resourceId('--resource-group', resourceGroup().name, 'Microsoft.Resources/deployments', 'storage-dev'), '2025-04-01').outputs.storageAccountId.value]"
+  }
+}

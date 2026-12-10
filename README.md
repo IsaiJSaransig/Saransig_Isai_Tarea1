@@ -5,8 +5,17 @@ Ejemplo didáctico original de apoyo a los **tres materiales propios** y la **Ta
 ## Estructura
 
 - `main.bicep`: parámetros, validación de entornos, nombre estable, etiquetas y módulo reutilizable.
-- `modules/storage.bicep`: cuenta StorageV2 de ejemplo con HTTPS y TLS mínimo.
+- `modules/storage.bicep`: cuenta StorageV2 con HTTPS y TLS mínimo, eliminación temporal de blobs y un contenedor privado.
 - `params/dev.bicepparam` y `params/test.bicepparam`: dos configuraciones de entorno.
+
+## Almacenamiento de blobs
+
+La plantilla conserva el acceso público a nivel de cuenta deshabilitado, requiere HTTPS y TLS 1.2, y crea un contenedor sin acceso público. `blobContainerName` permite parametrizar su nombre (entre 3 y 63 caracteres, en minúsculas). Los parámetros iniciales son `private-dev` y `private-test`, respectivamente. La política de eliminación temporal de blobs está habilitada; `blobRetentionDays` configura la retención (de 1 a 365 días):
+
+| Entorno | Retención |
+| --- | ---: |
+| Desarrollo (`dev`) | 7 días |
+| Pruebas (`test`) | 14 días |
 
 ## Prerrequisitos
 
@@ -21,6 +30,7 @@ az bicep version
 az bicep build --file main.bicep
 az bicep lint --file main.bicep
 az bicep build-params --file params/dev.bicepparam
+az bicep build-params --file params/test.bicepparam
 ```
 
 > `build` y `lint` son comprobaciones locales. No prueban permisos ni existencia del grupo de recursos.

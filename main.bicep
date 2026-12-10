@@ -16,6 +16,16 @@ param resourcePrefix string = 'stdevops'
 @allowed(['Standard_LRS', 'Standard_GRS'])
 param storageSku string = 'Standard_LRS'
 
+@description('Días que se conservarán los blobs eliminados (entre 1 y 365).')
+@minValue(1)
+@maxValue(365)
+param blobRetentionDays int
+
+@description('Nombre del contenedor Blob (3 a 63 caracteres, en minúsculas).')
+@minLength(3)
+@maxLength(63)
+param blobContainerName string
+
 var accountName = '${resourcePrefix}${uniqueString(resourceGroup().id, environment)}'
 var resourceTags = {
   proyecto: 'diplomado-devops'
@@ -30,6 +40,8 @@ module storage './modules/storage.bicep' = {
     location: location
     skuName: storageSku
     tags: resourceTags
+    blobRetentionDays: blobRetentionDays
+    blobContainerName: blobContainerName
   }
 }
 

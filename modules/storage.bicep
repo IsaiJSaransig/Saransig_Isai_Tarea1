@@ -10,6 +10,12 @@ param skuName string
 @description('Etiquetas operativas.')
 param tags object
 
+@description('Días de retención de blobs eliminados.')
+param blobRetentionDays int
+
+@description('Nombre del contenedor Blob.')
+param blobContainerName string
+
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   name: storageName
   location: location
@@ -23,6 +29,25 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
     minimumTlsVersion: 'TLS1_2'
     allowBlobPublicAccess: false
     accessTier: 'Hot'
+  }
+}
+
+resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01' = {
+  parent: storage
+  name: 'default'
+  properties: {
+    deleteRetentionPolicy: {
+      enabled: true
+      days: blobRetentionDays
+    }
+  }
+}
+
+resource privateContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
+  parent: blobService
+  name: blobContainerName
+  properties: {
+    publicAccess: 'None'
   }
 }
 
