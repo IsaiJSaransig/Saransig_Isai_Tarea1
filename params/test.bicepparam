@@ -4,5 +4,5 @@ param environment = 'test'
 param location = 'eastus'
 param resourcePrefix = 'stdevops'
 param storageSku = 'Standard_LRS'
-param blobRetentionDays = 14
+param blobRetentionDays = 30
 param blobContainerName = 'private-test'
