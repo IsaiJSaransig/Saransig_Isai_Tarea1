@@ -1,59 +1,50 @@
-# Semana 1 — Infraestructura reproducible con Bicep
+# S1 - Tarea: Incorporación de mecanismos de recuperación de archivos en Azure Blob Storage mediante Bicep
 
-Ejemplo didáctico original de apoyo a los **tres materiales propios** y la **Tarea 1** de la asignatura *Automatización y Entrega Continua en la Nube*. Mantiene el código en GitHub gratuito y utiliza **exclusivamente el entorno autorizado del laboratorio AZ-400** para operaciones de Azure.
+## Descripción de la implementación
 
-## Estructura
+A partir del proyecto de infraestructura como código desarrollado previamente en Azure Bicep, se incorporaron nuevas configuraciones para atender el requerimiento de **Comercial Andina**, relacionado con la recuperación de documentos eliminados accidentalmente en Azure Blob Storage.
 
-- `main.bicep`: parámetros, validación de entornos, nombre estable, etiquetas y módulo reutilizable.
-- `modules/storage.bicep`: cuenta StorageV2 con HTTPS y TLS mínimo, eliminación temporal de blobs y un contenedor privado.
-- `params/dev.bicepparam` y `params/test.bicepparam`: dos configuraciones de entorno.
+La solución amplía la estructura existente mediante la configuración de un contenedor privado y la habilitación de *Blob Soft Delete*, permitiendo establecer períodos de retención independientes para los ambientes de desarrollo y pruebas.
 
-## Almacenamiento de blobs
+Los principales cambios realizados fueron:
 
-La plantilla conserva el acceso público a nivel de cuenta deshabilitado, requiere HTTPS y TLS 1.2, y crea un contenedor sin acceso público. `blobContainerName` permite parametrizar su nombre (entre 3 y 63 caracteres, en minúsculas). Los parámetros iniciales son `private-dev` y `private-test`, respectivamente. La política de eliminación temporal de blobs está habilitada; `blobRetentionDays` configura la retención (de 1 a 365 días):
+- **Contenedor privado:** incorporación de un contenedor Blob Storage con acceso público deshabilitado (`publicAccess: 'None'`).
+- **Eliminación temporal de blobs:** habilitación de `deleteRetentionPolicy` para conservar temporalmente los archivos eliminados y permitir su recuperación.
+- **Retención parametrizada:** incorporación del parámetro `blobRetentionDays`, evitando definir directamente el período de retención dentro del módulo de almacenamiento.
+- **Seguridad del almacenamiento:** conservación de las configuraciones existentes, incluyendo conexiones HTTPS obligatorias, TLS 1.2 como versión mínima y acceso público a blobs deshabilitado.
+- **Reutilización de infraestructura:** mantenimiento de una plantilla común para ambos ambientes, utilizando archivos de parámetros independientes.
 
-| Entorno | Retención |
-| --- | ---: |
-| Desarrollo (`dev`) | 7 días |
-| Pruebas (`test`) | 14 días |
+## Configuración por ambiente
 
-## Prerrequisitos
+Se establecieron inicialmente los siguientes períodos de retención, de acuerdo con el requerimiento:
 
-1. Git y cuenta gratuita GitHub para versionar el código.
-2. VS Code con extensión Bicep y Azure CLI con Bicep habilitado (o las herramientas disponibles en el laboratorio).
-3. Acceso **asignado por la UDLA** al laboratorio AZ-400 «Deployments using Azure Bicep templates». Los estudiantes no necesitan una suscripción personal.
+| Ambiente | Archivo de parámetros | Retención inicial | Retención final |
+|---|---|---:|---:|
+| Desarrollo (DEV) | `params/dev.bicepparam` | 7 días | **7 días** |
+| Pruebas (TEST) | `params/test.bicepparam` | 14 días | **30 días** |
 
-## Comprobación local (sin crear recursos)
+La configuración inicial permitió mantener períodos diferenciados entre ambientes. Posteriormente, se atendió la solicitud de Comercial Andina de ampliar la retención de TEST a 30 días, sin modificar los parámetros de DEV.
 
-```bash
-az bicep version
-az bicep build --file main.bicep
-az bicep lint --file main.bicep
-az bicep build-params --file params/dev.bicepparam
-az bicep build-params --file params/test.bicepparam
-```
+## Validación y control de cambios
 
-> `build` y `lint` son comprobaciones locales. No prueban permisos ni existencia del grupo de recursos.
+Para verificar la implementación y asegurar que las modificaciones no afectaran configuraciones ajenas al requerimiento, se realizaron las siguientes actividades:
 
-## Comprobación y ejecución en laboratorio autorizado
+- **Verificación de plantillas:** ejecución de `bicep build` y `bicep lint` para comprobar la estructura y consistencia de los archivos Bicep.
+- **Validación de parámetros:** compilación de los archivos correspondientes a DEV y TEST mediante `bicep build-params`.
+- **Snapshots iniciales:** generación de una referencia del estado de infraestructura esperado para cada ambiente, permitiendo comprobar los valores de retención solicitados.
+- **Evaluación del cambio:** comparación de los Snapshots antes y después de modificar el período de retención de TEST.
+- **Comprobación de DEV:** verificación de que el ambiente de desarrollo conservara los 7 días de retención y no presentara modificaciones inesperadas.
+- **Actualización de referencias:** modificación exclusiva de `params/test.snapshot.json` para reflejar la nueva configuración de 30 días, manteniendo intacto el Snapshot de DEV.
 
-Reemplazar **`<RG_LAB>`** por el grupo de recursos asignado. Ejecutar solo cuando el laboratorio esté disponible y según sus instrucciones.
+## Resultados obtenidos
 
-```bash
-az account show --output table
-az deployment group validate --resource-group <RG_LAB> --parameters params/dev.bicepparam
-az deployment group what-if --resource-group <RG_LAB> --parameters params/dev.bicepparam
-az deployment group create --resource-group <RG_LAB> --parameters params/dev.bicepparam
-```
+- Se incorporó un mecanismo de recuperación de archivos eliminados mediante Blob Soft Delete.
+- Se mantuvo el contenedor privado y las medidas de seguridad existentes en la Storage Account.
+- Se reutilizó la infraestructura modular para administrar ambos ambientes sin duplicar plantillas.
+- Se comprobó mediante Bicep Snapshot que el cambio solicitado afectara únicamente al entorno TEST.
+- Se conservaron los 7 días de retención de DEV y se establecieron 30 días para TEST.
+- Se registraron los cambios mediante Git, conservando una versión inicial y una versión final de la solución.
 
-Para pruebas repetir con `params/test.bicepparam`, únicamente si el entorno de laboratorio lo permite. Guardar evidencias de compilación, linter, `what-if`, despliegue y nombre final del recurso. Repetir `what-if` para observar si existen cambios previstos.
+## Control de versiones
 
-**Precauciones:** `what-if` presenta una predicción y puede generar falsos positivos; no sustituye la validación final. El despliegue consume recursos del laboratorio. Eliminar recursos **solo** siguiendo la política/instrucciones del laboratorio, nunca borrar el grupo de recursos completo sin autorización.
-
-## Referencias
-
-- Qué es Bicep: https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/overview
-- Módulos: https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/modules
-- Parámetros: https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/parameter-files
-- CLI: https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/bicep-cli
-- What-if: https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/deploy-what-if
+La implementación se registró en Git mediante dos commits: el primero correspondiente a la solución inicial y sus respectivos Snapshots; el segundo, a la modificación solicitada para TEST y la actualización de su referencia Snapshot.
