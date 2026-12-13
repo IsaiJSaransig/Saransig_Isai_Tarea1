@@ -1,4 +1,4 @@
-# S1 - Tarea: Incorporación de mecanismos de recuperación de archivos en Azure Blob Storage mediante Bicep
+# S1 – Tarea: Implementación de infraestructura reproducible con Bicep
 
 ## Descripción de la implementación
 
