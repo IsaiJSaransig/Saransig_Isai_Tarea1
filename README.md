@@ -45,6 +45,5 @@ Para verificar la implementación y asegurar que las modificaciones no afectaran
 - Se conservaron los 7 días de retención de DEV y se establecieron 30 días para TEST.
 - Se registraron los cambios mediante Git, conservando una versión inicial y una versión final de la solución.
 
-## Control de versiones
-
-La implementación se registró en Git mediante dos commits: el primero correspondiente a la solución inicial y sus respectivos Snapshots; el segundo, a la modificación solicitada para TEST y la actualización de su referencia Snapshot.
+## Video demostración
+https://udlaec-my.sharepoint.com/personal/isai_saransig_udla_edu_ec/_layouts/15/stream.aspx?id=%2Fpersonal%2Fisai%5Fsaransig%5Fudla%5Fedu%5Fec%2FDocuments%2FTareas%2FSaransig%5FIsai%5FTarea1%2Emp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&ga=1&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2E8c0f41cf%2D3dc8%2D4a4b%2D93cf%2D72f99a3e4717
